@@ -1,5 +1,24 @@
 package com.kjj.extension.value
 
+/**
+ * Pairs finite inputs in iteration order, preserving null elements.
+ * Traverses each input once and throws [IllegalArgumentException] if their lengths differ.
+ * Checks both iterators before reading a pair; never reads the longer input's unpaired elements.
+ * The mismatch message does not include input values.
+ */
+fun <T, R> Iterable<T>.zipExact(other: Iterable<R>): List<Pair<T, R>> {
+    val left = iterator()
+    val right = other.iterator()
+    val result = ArrayList<Pair<T, R>>()
+    while (true) {
+        val hasLeft = left.hasNext()
+        val hasRight = right.hasNext()
+        require(hasLeft == hasRight) { "Iterable lengths differ." }
+        if (!hasLeft) return result
+        result.add(left.next() to right.next())
+    }
+}
+
 /** Returns repeated keys once, in the order in which their second occurrence is encountered. */
 fun <T, K> Iterable<T>.duplicateKeysBy(selector: (T) -> K): Set<K> {
     val seen = HashSet<K>()

@@ -1,5 +1,27 @@
 # 컬렉션 확장 함수
 
+## 길이가 같은 입력을 짝짓기: Iterable.zipExact()
+
+ID 목록과 값 목록처럼 같은 개수여야 하는 두 입력을 검증하며 짝지을 때 사용합니다. 표준 `zip`은 짧은 쪽 길이까지만 반환하지만, `zipExact`는 길이가 다르면 `IllegalArgumentException`을 던져 누락을 숨기지 않습니다. 별도 라이브러리가 필요하지 않습니다.
+
+```kotlin
+import com.kjj.extension.value.zipExact
+
+val pairs = listOf(3, 1, 2).zipExact(listOf("셋", "하나", "둘"))
+check(pairs == listOf(3 to "셋", 1 to "하나", 2 to "둘"))
+check(listOf<Int?>(null).zipExact(listOf<String?>(null)) == listOf(null to null))
+// listOf(1, 2).zipExact(listOf("하나")) // IllegalArgumentException
+```
+
+- API: `fun <T, R> Iterable<T>.zipExact(other: Iterable<R>): List<Pair<T, R>>`
+- 두 입력 모두 유한한 `Iterable`이어야 합니다. 각 입력의 `iterator()`를 한 번만 얻고 단일 순회합니다. 크기를 미리 계산하거나 입력을 다시 순회하지 않습니다.
+- 각 위치의 원소를 입력 순서대로 묶고, 양쪽의 null과 중복 원소를 보존합니다. 두 입력이 모두 비어 있으면 빈 리스트를 반환합니다.
+- 길이가 다르면 부분 결과를 반환하지 않습니다. 매 쌍을 읽기 전에 양쪽 `hasNext()`를 확인하므로 긴 쪽의 남은 원소에는 `next()`를 호출하지 않습니다. 한쪽만 비어 있어도 같은 규칙을 따릅니다.
+- 길이 불일치 예외 메시지는 `Iterable lengths differ.`이며 입력 값을 포함하거나 문자열로 변환하지 않습니다. 입력 반복자 자체의 예외는 그대로 전달됩니다.
+- 입력을 변경하지 않고 새 읽기 전용 `List`를 반환합니다. 원소 객체를 복사하지 않으며 불변 컬렉션을 보장하지 않습니다. 단일 사용 입력의 반복자는 소비됩니다.
+- 길이가 n으로 같으면 시간·추가 공간 O(n), 길이가 다르면 짧은 입력 길이 m에 대해 시간 O(m + 1), 추가 공간 O(m)입니다. 무한 입력에 사용하거나 순회 중 원본을 변경하지 마세요.
+- `:extension` 모듈 의존성 외에 Android 권한이나 메인 스레드는 필요하지 않습니다.
+
 ## 리스트 항목 이동: List.moved()
 
 목록 드래그 정렬, 즐겨찾기 순서 변경, 화면 상태의 리스트 갱신에 사용합니다. Kotlin 표준 라이브러리의 `toMutableList()`, `removeAt()`, `add()` 조합을 캡슐화하며 별도 라이브러리가 필요하지 않습니다.
