@@ -1,6 +1,34 @@
 package com.kjj.extension.value
 
 /**
+ * 연속한 원소의 키가 구조적으로 같은(`==`) 동안 하나의 그룹으로 묶습니다.
+ * 입력 순서와 null 원소·키를 보존하며 빈 입력에는 빈 리스트를 반환합니다.
+ * 유한한 입력을 한 번 순회하고 [keySelector]를 원소마다 정확히 한 번 호출합니다.
+ */
+fun <T, K> Iterable<T>.chunkedBy(keySelector: (T) -> K): List<List<T>> {
+    val iterator = iterator()
+    if (!iterator.hasNext()) return emptyList()
+
+    val first = iterator.next()
+    var previousKey = keySelector(first)
+    var chunk = arrayListOf(first)
+    val result = ArrayList<List<T>>()
+    result.add(chunk)
+
+    while (iterator.hasNext()) {
+        val element = iterator.next()
+        val key = keySelector(element)
+        if (previousKey != key) {
+            chunk = ArrayList()
+            result.add(chunk)
+        }
+        chunk.add(element)
+        previousKey = key
+    }
+    return result
+}
+
+/**
  * Pairs finite inputs in iteration order, preserving null elements.
  * Traverses each input once and throws [IllegalArgumentException] if their lengths differ.
  * Checks both iterators before reading a pair; never reads the longer input's unpaired elements.

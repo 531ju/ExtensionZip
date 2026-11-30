@@ -1,5 +1,27 @@
 # 컬렉션 확장 함수
 
+## 연속한 동일 키 묶기: Iterable.chunkedBy()
+
+시간순 이벤트에서 연속된 같은 상태나 작성자별 구간을 만들 때 사용합니다. 표준 `groupBy`처럼 떨어진 동일 키를 합치지 않고, `chunked(size)`처럼 고정 크기로 나누지도 않습니다. `A, A, B, A`는 `[[A, A], [B], [A]]`로 나뉩니다. 외부 의존성을 추가하지 않습니다.
+
+```kotlin
+import com.kjj.extension.value.chunkedBy
+
+val chunks = listOf("A", "A", "B", "A").chunkedBy { it }
+check(chunks == listOf(listOf("A", "A"), listOf("B"), listOf("A")))
+val nullable = listOf(null, null, "A", null).chunkedBy { it }
+check(nullable == listOf(listOf(null, null), listOf("A"), listOf(null)))
+```
+
+- API: `fun <T, K> Iterable<T>.chunkedBy(keySelector: (T) -> K): List<List<T>>`
+- 유한한 입력의 `iterator()`를 한 번만 얻어 단일 순회합니다. `keySelector`는 입력 순서대로 원소마다 정확히 한 번 호출하며, 크기를 미리 계산하거나 다시 순회하지 않습니다.
+- 직전 원소의 키와 현재 키를 Kotlin의 구조적 동등성 `==`로 비교합니다. 참조 동일성이나 해시값으로 비교하지 않으며, 키가 달라질 때 새 그룹을 시작합니다. 순회 중 키를 변경하지 마세요.
+- 그룹 순서와 그룹 내부 원소 순서를 모두 보존합니다. 빈 입력은 빈 목록이며 selector를 호출하지 않습니다. 단일 원소는 그룹 하나, 모든 키가 같으면 그룹 하나, 인접한 키가 모두 다르면 원소별 그룹을 반환합니다. 빈 그룹은 만들지 않습니다.
+- null 키와 null 원소를 지원합니다. 연속한 null 키끼리는 같은 그룹이며 null과 다른 키 사이에서는 나눕니다. nullable 원소를 사용하는 selector는 null을 직접 처리해야 합니다.
+- 입력을 변경하지 않고 새 그룹 목록을 만듭니다. 원소 객체 자체는 복사하지 않습니다. 반환 타입은 읽기 전용 `List`이며 깊은 불변성을 보장하지 않습니다. 단일 사용 입력의 반복자는 소비됩니다.
+- selector와 반복자의 예외는 그대로 전달하고 부분 결과는 반환하지 않습니다. selector가 실패한 이후 원소는 읽지 않습니다.
+- selector·키 비교가 O(1)일 때 시간 O(n), 결과를 포함한 추가 공간 O(n)입니다. 무한 입력이나 순회 중 변경되는 입력에는 사용하지 마세요. Android 권한·메인 스레드가 필요하지 않습니다.
+
 ## 길이가 같은 입력을 짝짓기: Iterable.zipExact()
 
 ID 목록과 값 목록처럼 같은 개수여야 하는 두 입력을 검증하며 짝지을 때 사용합니다. 표준 `zip`은 짧은 쪽 길이까지만 반환하지만, `zipExact`는 길이가 다르면 `IllegalArgumentException`을 던져 누락을 숨기지 않습니다. 별도 라이브러리가 필요하지 않습니다.
