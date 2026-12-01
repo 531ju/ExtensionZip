@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | `View.onSingleClick(action)` | 콜백 → Unit | 마지막 허용 클릭 이후 400ms 초과일 때 실행. 기존 클릭 listener 대체 |
 | `View.getMaterialColor(colorRes)` | attr ID → 색상 Int | 매개변수 이름과 달리 color 리소스가 아닌 테마 속성 |
-| `ViewGroup.findEditChild()` | 첫 EditText? | 중첩 ViewGroup 처리에 잘못된 자기 재귀가 있어 무한 재귀 위험 |
+| `ViewGroup.findEditChild()` | 첫 EditText? | 자식 인덱스 순서의 깊이 우선 탐색으로 중첩 ViewGroup까지 검색. 없으면 null |
 | `View.showSnackBar(msg, dismissToSwipe)` | 문자열, Boolean 기본 true → Unit | LENGTH_SHORT, 최대 10줄. true면 자체 가로 스와이프 처리 추가 |
 | `Snackbar.swipeOut(delaX)` | 가로 이동량 Float → Unit | 부호에 따른 방향으로 이동·투명도 250ms 전환 후 dismiss |
 | `Snackbar.swipeIn(deltaX)` | Float → Unit | 위치 0, alpha 1로 250ms 복귀. 현재 구현에서 유한 deltaX의 크기는 동작을 바꾸지 않음 |
@@ -99,4 +99,4 @@ fun resolvePrimary(view: View): Int =
     view.getMaterialColor(com.google.android.material.R.attr.colorPrimary)
 ```
 
-`findEditChild`는 입력 뷰를 탐색하려는 함수이며, 정상 반환 시 EditText 또는 null입니다. 하지만 중첩 ViewGroup을 만나면 자식 대신 같은 부모를 재귀 호출하고 반환값도 전달하지 않습니다. 현재는 평면 구조에만 한정하고, 일반적인 중첩 레이아웃에서는 ViewBinding 또는 `findViewById`를 사용하세요.
+`findEditChild`는 자식 인덱스 순서로 깊이 우선 탐색하여 첫 번째 EditText를 반환합니다. 중첩 ViewGroup의 하위 트리를 다음 형제보다 먼저 검색하며, 입력 뷰가 없는 하위 트리는 건너뜁니다. 전체 하위 트리에 EditText가 없거나 자식이 없으면 null을 반환합니다. Android View가 생성된 뒤 메인 스레드에서 호출하세요.
