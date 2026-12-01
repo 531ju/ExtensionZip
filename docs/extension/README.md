@@ -35,9 +35,9 @@ dependencies {
 
 ## 현재 구현의 중요한 제약
 
-- `findEditChild`는 중첩 ViewGroup에서 잘못 재귀 호출하므로 평면 구조 외에는 사용하지 마세요.
+- `findEditChild`는 중첩 ViewGroup을 포함해 자식 인덱스 순서의 깊이 우선 탐색으로 첫 EditText를 반환하며, 없으면 null을 반환합니다.
 - `repeatOnStartedWithViewOwner`는 이름과 달리 반복 조건에 Fragment lifecycle을 사용합니다. View 상태 수집은 `viewLifecycleOwner.repeatOnStarted`를 권장합니다.
 - Bluetooth 속성 검사 함수는 현재 실제 `properties`를 검사하지 않습니다. 지원 여부 판단에는 직접 비트마스크 검사를 사용하세요.
 - `isBondedBySsid`는 장치 이름이 아니라 주소 문자열을 검색합니다.
 
-자세한 동작과 대체 호출은 각 문서에 있습니다. 문서화 과정에서 발견한 제약이며, 이번 PR에서 함수 구현을 수정하지 않습니다.
+자세한 동작과 제약, 대체 호출은 각 문서에 있습니다.

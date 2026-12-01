@@ -17,8 +17,11 @@ fun ViewGroup.findEditChild(): EditText? {
     val childCount = childCount
     for (i in 0 until childCount) {
         val childView = getChildAt(i)
-        if (childView is ViewGroup) this.findEditChild()
-        else if (childView is EditText) return childView
+        if (childView is EditText) return childView
+        if (childView is ViewGroup) {
+            val editChild = childView.findEditChild()
+            if (editChild != null) return editChild
+        }
     }
     return null
 }
