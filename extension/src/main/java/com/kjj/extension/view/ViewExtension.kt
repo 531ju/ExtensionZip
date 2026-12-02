@@ -1,5 +1,6 @@
 package com.kjj.extension.view
 
+import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
@@ -26,14 +27,16 @@ fun ViewGroup.findEditChild(): EditText? {
     return null
 }
 
+/**
+ * Runs the first click immediately, then only clicks more than 400 ms after the last
+ * accepted click. Uses elapsed realtime so wall-clock changes do not affect the interval.
+ * Each registration replaces the listener and starts a new, independent interval.
+ * Call and click on the main thread.
+ */
 fun View.onSingleClick(action: () -> Unit) {
-    var lastClickTime = 0L
-    val delayMillis = 400L
-
+    val gate = SingleClickGate()
     setOnClickListener {
-        val currentTime = System.currentTimeMillis()
-        if (currentTime - lastClickTime > delayMillis) {
-            lastClickTime = currentTime
+        if (gate.tryAccept(SystemClock.elapsedRealtime())) {
             action()
         }
     }
