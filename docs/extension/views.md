@@ -8,7 +8,7 @@
 
 | API | 매개변수·반환값 | 동작·제약 |
 | --- | --- | --- |
-| `View.onSingleClick(action)` | 콜백 → Unit | 마지막 허용 클릭 이후 400ms 초과일 때 실행. 기존 클릭 listener 대체 |
+| `View.onSingleClick(action)` | 콜백 → Unit | 첫 클릭 즉시 실행, 이후 마지막 허용 클릭으로부터 400ms 초과일 때 실행. 기존 클릭 listener 대체 |
 | `View.getMaterialColor(colorRes)` | attr ID → 색상 Int | 매개변수 이름과 달리 color 리소스가 아닌 테마 속성 |
 | `ViewGroup.findEditChild()` | 첫 EditText? | 자식 인덱스 순서의 깊이 우선 탐색으로 중첩 ViewGroup까지 검색. 없으면 null |
 | `View.showSnackBar(msg, dismissToSwipe)` | 문자열, Boolean 기본 true → Unit | LENGTH_SHORT, 최대 10줄. true면 자체 가로 스와이프 처리 추가 |
@@ -34,6 +34,8 @@ binding.saveButton.onSingleClick {
 }
 binding.root.showSnackBar("안내 메시지", dismissToSwipe = false)
 ```
+
+`onSingleClick`은 시스템 날짜·시간 변경의 영향을 받지 않는 `SystemClock.elapsedRealtime()`(절전 시간 포함)을 기준으로 간격을 계산합니다. 첫 클릭은 즉시 허용하고, 마지막 허용 클릭 이후 399ms와 정확히 400ms의 클릭은 차단하며 401ms부터 허용합니다. 차단된 클릭은 기준 시각을 갱신하지 않습니다. 상태는 각 리스너에 독립적이며, 같은 View에 다시 등록하면 기존 리스너를 대체하고 첫 클릭부터 새로 시작합니다.
 
 400ms 간격 제한은 네트워크 요청 완료까지 잠그는 기능이 아닙니다. 요청 중 중복 방지는 별도 상태로 처리해야 합니다. `showSnackBar`는 Snackbar 객체를 반환하지 않습니다. true인 경우 너비 절반 초과 이동 또는 빠른 가로 이동으로 dismiss하며, false는 이 함수의 커스텀 터치 처리를 추가하지 않는다는 뜻입니다.
 
