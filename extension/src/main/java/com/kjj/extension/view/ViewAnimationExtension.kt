@@ -7,7 +7,9 @@ import android.animation.ValueAnimator
 import android.graphics.drawable.ColorDrawable
 import android.view.View
 import android.view.View.MeasureSpec
+import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams
+import android.view.ViewGroup.MarginLayoutParams
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 
@@ -55,9 +57,20 @@ fun View.fadeIn(
 fun View.expand(
     duration: Long = 100
 ) {
-    val matchParentMeasureSpec = MeasureSpec.makeMeasureSpec((parent as View).width, MeasureSpec.EXACTLY)
+    val parentView = parent as View
+    val parentWidthMeasureSpec = MeasureSpec.makeMeasureSpec(parentView.width, MeasureSpec.EXACTLY)
+    val params = layoutParams
+    val widthMeasureSpec = if (params.width == 0) {
+        // Preserve the legacy fallback; resolving weights/constraints is the parent's job.
+        parentWidthMeasureSpec
+    } else {
+        val margins = params as? MarginLayoutParams
+        val horizontalInsets = parentView.paddingLeft + parentView.paddingRight +
+            (margins?.leftMargin ?: 0) + (margins?.rightMargin ?: 0)
+        ViewGroup.getChildMeasureSpec(parentWidthMeasureSpec, horizontalInsets, params.width)
+    }
     val wrapContentMeasureSpec = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
-    measure(matchParentMeasureSpec, wrapContentMeasureSpec)
+    measure(widthMeasureSpec, wrapContentMeasureSpec)
 
     val targetHeight = measuredHeight
 
