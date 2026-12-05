@@ -99,14 +99,22 @@ fun View.expand(
 fun View.collapse(
     duration: Long = 100
 ) {
-    val initHeight = measuredHeight
+    createCollapseAnimator(duration).start()
+}
 
-    ValueAnimator.ofFloat(0f, 1f).apply {
+// Internal seam for deterministic intermediate and terminal animation frames in tests.
+internal fun View.createCollapseAnimator(duration: Long): ValueAnimator {
+    val initHeight = measuredHeight
+    val originalHeight = layoutParams.height
+
+    return ValueAnimator.ofFloat(0f, 1f).apply {
         addUpdateListener {
             val value = it.animatedValue as Float
 
             if(value == 1f) {
                 isVisible = false
+                // Animation pixels must not replace the caller's layout sizing policy.
+                layoutParams.height = originalHeight
             }else {
                 layoutParams.height = initHeight - (initHeight * value).toInt()
             }
@@ -115,8 +123,6 @@ fun View.collapse(
         }
 
         this.duration = duration
-    }?.run {
-        start()
     }
 }
 

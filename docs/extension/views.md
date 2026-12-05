@@ -17,7 +17,7 @@
 | `View.fadeOut(animationEndListener)` | nullable 콜백 기본 null → Unit | alpha 1 → 0, 종료 시 alpha가 0이면 GONE |
 | `View.fadeIn(animationEndListener)` | nullable 콜백 기본 null → Unit | 먼저 VISIBLE·alpha 0, 이후 alpha 1 |
 | `View.expand(duration)` | 밀리초 Long 기본 100 → Unit | 자식 너비 조건으로 측정, 높이 0에서 목표 높이까지 펼치고 마지막 WRAP_CONTENT |
-| `View.collapse(duration)` | 밀리초 Long 기본 100 → Unit | 현재 measuredHeight를 줄인 뒤 GONE |
+| `View.collapse(duration)` | 밀리초 Long 기본 100 → Unit | 현재 measuredHeight를 줄인 뒤 GONE, 원래 layoutParams.height 복원 |
 | `View.getCurrentBackgroundColor()` | 색상 Int? | 배경이 ColorDrawable이면 색상, 그 외 null |
 | `View.changeColorAnimation(animDuration, endColor)` | 밀리초 Long, color 리소스 ID → Unit | 현재 단색 배경이면 색상 전환, 아니면 즉시 배경색 설정 |
 
@@ -91,6 +91,7 @@ fun recolorPanel(panel: View) {
 - expand의 목표 높이는 높이 제한 없이 측정합니다. 너비는 부모의 실제 너비를 EXACTLY 기준으로 삼아 `ViewGroup.getChildMeasureSpec`으로 계산합니다. 양수 고정 너비는 그대로 EXACTLY, MATCH_PARENT는 부모의 좌우 padding과 자식의 해석된 좌우 margin을 뺀 EXACTLY, WRAP_CONTENT는 같은 가용 너비의 AT_MOST입니다. 상대 margin(start/end)은 레이아웃 방향에 따라 해석된 물리 margin(left/right)을 사용합니다.
 - 너비가 0인 경우에는 호환성을 위해 기존처럼 부모 전체 너비의 EXACTLY 측정을 유지합니다. 이는 0dp·weight·ConstraintLayout 제약을 해결한다는 뜻이 아닙니다. 이 함수는 부모의 자체 측정 로직(형제 공간 배분, weight, 제약, 커스텀 레이아웃 등)을 재현하지 않으므로 그런 경우의 최종 높이를 보장하지 않습니다. 부모 너비가 아직 0이거나 애니메이션 도중 바뀌는 경우도 지원하지 않습니다.
 - expand는 기존과 같이 VISIBLE로 전환하고 높이를 0부터 변경하며, 종료 시 높이를 WRAP_CONTENT로 바꿉니다. 원래 고정 높이를 복원하는 함수는 아닙니다.
+- collapse는 애니메이션 중에만 높이를 픽셀 값으로 줄이고, 정상 완료로 GONE이 될 때 호출 시점의 `layoutParams.height`를 그대로 복원합니다(WRAP_CONTENT·MATCH_PARENT·고정 높이 포함). 이후 `visibility = View.VISIBLE` 또는 `fadeIn()`으로 다시 표시하면 부모가 원래 높이 조건으로 재측정할 수 있습니다. 취소·중첩 실행 정책은 바꾸지 않습니다.
 - `changeColorAnimation`의 `endColor`에는 `Color.BLUE` 같은 실제 색상 Int가 아닌 color 리소스 ID를 전달합니다. 내부의 시작/끝 동일성 비교는 색상 Int와 리소스 ID를 비교하므로 동일 색상 애니메이션이 생략된다고 보장하지 않습니다.
 - 함수들은 Animator/Job 핸들을 반환하지 않습니다. 중첩 실행·취소 정책은 호출 측에서 관리하세요.
 
