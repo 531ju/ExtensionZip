@@ -114,3 +114,24 @@ check(byLength[1] == "a")
 - null 키와 null 원소(맵 값)를 지원합니다. null 키도 중복 검사하며, 기존 값이 null이어도 `containsKey`로 중복을 감지합니다. 예외 메시지에는 중복 키 값을 포함하지 않습니다.
 - 키 비교는 `equals`/`hashCode`를 사용하므로 순회 도중 키를 변경하지 마세요. `keySelector` 예외는 그대로 전달합니다. 평균 시간 O(n), 추가 공간 O(k) (방문한 서로 다른 키 수)입니다. 무한 입력에는 사용하지 마세요.
 - 별도 라이브러리·Android 권한이나 메인 스레드가 필요하지 않습니다.
+
+## 조건에 맞는 첫 항목 갱신하기 — List.updatedFirst()
+
+알림을 눌렀을 때 해당 행만 읽음으로 바꾸려면 다음처럼 새 목록을 만들어
+`ListAdapter.submitList()`에 전달할 수 있습니다.
+
+```kotlin
+import com.kjj.extension.value.updatedFirst
+
+data class Notice(val id: Long, val read: Boolean)
+
+val notices = listOf(Notice(1L, false), Notice(2L, false))
+val updated = notices.updatedFirst({ it.id == 2L }) { it.copy(read = true) }
+
+check(updated == listOf(Notice(1L, false), Notice(2L, true)))
+check(!notices[1].read)
+```
+
+- `predicate`가 처음 참이 되는 위치에서 검색을 멈추고 해당 항목에만 `transform`을 한 번 적용합니다. 같은 ID가 더 있어도 이후 항목은 유지됩니다.
+- 빈 목록이거나 일치하는 항목이 없으면 변환을 건너뛰고 원본 목록을 그대로 반환합니다.
+- 일치하면 목록을 얕게 복사합니다. 항목 자체를 수정하면 원본에도 영향을 줄 수 있으므로 예제처럼 새 값을 반환하세요.
