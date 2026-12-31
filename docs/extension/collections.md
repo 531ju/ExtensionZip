@@ -135,3 +135,20 @@ check(!notices[1].read)
 - `predicate`가 처음 참이 되는 위치에서 검색을 멈추고 해당 항목에만 `transform`을 한 번 적용합니다. 같은 ID가 더 있어도 이후 항목은 유지됩니다.
 - 빈 목록이거나 일치하는 항목이 없으면 변환을 건너뛰고 원본 목록을 그대로 반환합니다.
 - 일치하면 목록을 얕게 복사합니다. 항목 자체를 수정하면 원본에도 영향을 줄 수 있으므로 예제처럼 새 값을 반환하세요.
+
+## 변환 성공과 실패 분리: Iterable.mapNotNullPartitioned()
+
+입력값을 파싱하면서 실패한 원본을 오류 표시나 재입력에 활용할 때 사용합니다. 표준 `mapNotNull`은 null 결과에 해당하는 원본을 버리지만 이 함수는 두 목록을 함께 반환합니다.
+
+```kotlin
+import com.kjj.extension.value.mapNotNullPartitioned
+
+val (numbers, invalid) = listOf("12", "잘못된 값", "3").mapNotNullPartitioned { it.toIntOrNull() }
+check(numbers == listOf(12, 3))
+check(invalid == listOf("잘못된 값"))
+```
+
+- 유한한 입력을 한 번 순회하고 각 원소에 변환을 한 번 적용합니다. 성공 결과와 실패 원본은 각각 입력 순서를 유지합니다.
+- 변환 결과가 null이면 실패로 간주합니다. null 원본도 지원하며 변환 함수에서 처리해야 합니다. 빈 입력은 빈 목록 두 개를 반환합니다.
+- 변환 또는 반복자 예외는 그대로 전달하며 부분 결과는 반환하지 않습니다. 원본은 변경하지 않고 읽기 전용 목록을 새로 만들지만 원소를 깊은 복사하지 않습니다.
+- 시간과 결과 공간은 O(n)이며 무한 입력에는 사용할 수 없습니다.
