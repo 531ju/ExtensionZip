@@ -72,3 +72,21 @@ fun <T, K> Iterable<T>.associateByUnique(keySelector: (T) -> K): Map<K, T> {
     }
     return result
 }
+
+/**
+ * 각 원소를 변환하여 null이 아닌 결과와 변환에 실패한 원본을 분리합니다.
+ * 유한한 입력을 한 번 순회하며 [transform]을 원소마다 한 번 호출합니다.
+ * 두 목록은 각각 입력 순서를 유지하고, null 결과는 실패로 취급합니다.
+ * 변환 예외는 그대로 전달되며 부분 결과는 반환하지 않습니다.
+ *
+ * @return 성공한 변환 결과와 실패한 원본을 순서대로 담은 쌍
+ */
+fun <T, R : Any> Iterable<T>.mapNotNullPartitioned(transform: (T) -> R?): Pair<List<R>, List<T>> {
+    val mapped = ArrayList<R>()
+    val rejected = ArrayList<T>()
+    for (element in this) {
+        val result = transform(element)
+        if (result == null) rejected.add(element) else mapped.add(result)
+    }
+    return mapped to rejected
+}
