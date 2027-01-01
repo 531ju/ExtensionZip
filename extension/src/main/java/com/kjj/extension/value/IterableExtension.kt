@@ -90,3 +90,25 @@ fun <T, R : Any> Iterable<T>.mapNotNullPartitioned(transform: (T) -> R?): Pair<L
     }
     return mapped to rejected
 }
+
+/**
+ * 조건을 만족하는 연속된 앞부분과 첫 불일치 원소부터의 나머지를 분리합니다.
+ * 유한한 입력을 한 번 순회하고 [predicate]는 첫 불일치 원소까지만 호출합니다.
+ * 두 목록은 입력 순서를 보존하며 입력과 원소를 변경하지 않습니다.
+ *
+ * @return 조건을 만족하는 앞부분과 나머지 목록의 쌍
+ */
+fun <T> Iterable<T>.spanWhile(predicate: (T) -> Boolean): Pair<List<T>, List<T>> {
+    val prefix = ArrayList<T>()
+    val remainder = ArrayList<T>()
+    var inPrefix = true
+    for (element in this) {
+        if (inPrefix && predicate(element)) {
+            prefix.add(element)
+        } else {
+            inPrefix = false
+            remainder.add(element)
+        }
+    }
+    return prefix to remainder
+}
