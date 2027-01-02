@@ -112,3 +112,24 @@ fun <T> Iterable<T>.spanWhile(predicate: (T) -> Boolean): Pair<List<T>, List<T>>
     }
     return prefix to remainder
 }
+
+/**
+ * 두 유한한 입력의 원소를 수신 객체부터 번갈아 나열합니다.
+ * 한쪽이 끝나면 다른 쪽의 남은 원소를 순서대로 덧붙입니다.
+ * 각 입력을 한 번 순회하며 null과 중복 원소를 보존합니다.
+ * 반복자 예외는 그대로 전달하며 부분 결과는 반환하지 않습니다.
+ *
+ * @return 두 입력을 교차한 새 읽기 전용 목록
+ */
+fun <T> Iterable<T>.interleave(other: Iterable<T>): List<T> {
+    val left = iterator()
+    val right = other.iterator()
+    val result = ArrayList<T>()
+    while (left.hasNext() && right.hasNext()) {
+        result.add(left.next())
+        result.add(right.next())
+    }
+    while (left.hasNext()) result.add(left.next())
+    while (right.hasNext()) result.add(right.next())
+    return result
+}
